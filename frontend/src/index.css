@@ -1,0 +1,320 @@
+@import 'tailwindcss';
+
+/* Class-based theming: the <html> element carries `.dark`, toggled by ThemeContext. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Two selected themes. Dark is primary (rich slate #0B0F17 with indigo/cyan
+   glow); light is a calm, low-chroma counterpart — not an automatic inversion.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Planes */
+  --plane: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f1f4fa;
+  --surface-3: #e7ecf5;
+  --glass: rgb(255 255 255 / 0.72);
+  --border: rgb(15 23 42 / 0.1);
+  --border-strong: rgb(15 23 42 / 0.16);
+
+  /* Ink */
+  --fg: #0b1220;
+  --fg-secondary: #48566d;
+  --fg-muted: #74839b;
+
+  /* Brand */
+  --brand: #4f46e5;
+  --brand-fg: #ffffff;
+  --brand-soft: rgb(79 70 229 / 0.1);
+  --accent: #0891b2;
+  --accent-soft: rgb(8 145 178 / 0.1);
+  --ring: rgb(79 70 229 / 0.45);
+
+  /* Status — reserved, never used for a data series */
+  --good: #0ca30c;
+  --warning: #b7791f;
+  --serious: #d97742;
+  --critical: #d03b3b;
+  --info: #2a78d6;
+
+  /* Data series — fixed order, validated for this surface (never cycled) */
+  --series-1: #0ea37a;
+  --series-2: #6366f1;
+  --series-3: #da8b06;
+  --series-4: #0aa0bc;
+  --series-5: #f43f5e;
+  --grid: rgb(15 23 42 / 0.08);
+  --axis: rgb(15 23 42 / 0.16);
+
+  --shadow-ambient: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --plane: #0b0f17;
+  --surface: #10161f;
+  --surface-2: #151d29;
+  --surface-3: #1c2635;
+  --glass: rgb(16 22 31 / 0.72);
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.14);
+
+  --fg: #e9eefb;
+  --fg-secondary: #9fadc6;
+  --fg-muted: #6b7c96;
+
+  --brand: #6366f1;
+  --brand-fg: #ffffff;
+  --brand-soft: rgb(99 102 241 / 0.16);
+  --accent: #06b6d4;
+  --accent-soft: rgb(6 182 212 / 0.14);
+  --ring: rgb(99 102 241 / 0.6);
+
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --info: #3987e5;
+
+  --series-1: #0ea37a;
+  --series-2: #6366f1;
+  --series-3: #c87e05;
+  --series-4: #0aa0bc;
+  --series-5: #f43f5e;
+  --grid: rgb(255 255 255 / 0.06);
+  --axis: rgb(255 255 255 / 0.14);
+
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.35);
+}
+
+/* Expose the tokens to Tailwind's utility generator (bg-surface, text-fg-muted…) */
+@theme inline {
+  --color-plane: var(--plane);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-glass: var(--glass);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --color-info: var(--info);
+
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--plane);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+
+  /* The ambient aurora that gives the dark workspace its depth. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 40rem at 12% -10%, rgb(99 102 241 / 0.16), transparent 60%),
+      radial-gradient(48rem 32rem at 92% 0%, rgb(6 182 212 / 0.12), transparent 60%),
+      radial-gradient(40rem 28rem at 50% 110%, rgb(99 102 241 / 0.08), transparent 65%);
+  }
+
+  :root:not(.dark) body::before {
+    background:
+      radial-gradient(60rem 40rem at 12% -10%, rgb(79 70 229 / 0.1), transparent 60%),
+      radial-gradient(48rem 32rem at 92% 0%, rgb(8 145 178 / 0.08), transparent 60%);
+  }
+
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars tuned to the surface so they stop shouting. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--fg-muted);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Glass panel — the workspace's signature surface. */
+  .glass {
+    background-color: var(--glass);
+    border: 1px solid var(--border);
+    /* Via utilities so both the prefixed and standard properties survive minification. */
+    @apply backdrop-blur-lg backdrop-saturate-150;
+  }
+
+  /* No `overflow: hidden` here — cards host dropdowns and tooltips that must
+     escape their bounds. The sheen inherits the radius instead of being clipped. */
+  .card-sheen {
+    position: relative;
+  }
+
+  .card-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      145deg,
+      rgb(255 255 255 / 0.06),
+      transparent 42%
+    );
+  }
+
+  :root:not(.dark) .card-sheen::after {
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.7), transparent 45%);
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--brand), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes aikdap-shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .animate-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.08),
+      transparent
+    );
+    animation: aikdap-shimmer 1.6s infinite;
+  }
+
+  @keyframes aikdap-pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 var(--tw-shadow-color, rgb(99 102 241 / 0.5));
+    }
+    70% {
+      box-shadow: 0 0 0 10px rgb(99 102 241 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(99 102 241 / 0);
+    }
+  }
+
+  .animate-pulse-ring {
+    animation: aikdap-pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes aikdap-dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+
+  .animate-dash {
+    stroke-dasharray: 6 6;
+    animation: aikdap-dash 1.2s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
